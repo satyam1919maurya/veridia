@@ -24,6 +24,10 @@ import Profile from './pages/applicants/Profile'
 import EditProfile from './components/applicants/EditProfile'
 import CandidateBadge from './components/public/CandidateBadge'
 import Login from './pages/admin/Login'
+import AppliedJobs from './pages/applicants/Applied-Jobs'
+import SavedJobs from './pages/applicants/Save-Jobs'
+import CandidateSettings from './pages/applicants/CandidateSettings'
+import CandidateInterviews from './pages/applicants/CndidateInterview'
 function App() {
 
   return (
@@ -48,6 +52,10 @@ function App() {
           <Route path='browse-jobs' element={<BrowseJobs />} />
           <Route path='profile' element={<Profile />} />
           <Route path='editprofile' element={<EditProfile />} />
+          <Route path='applied-jobs' element={<AppliedJobs />} />
+          <Route path='saved-jobs' element={<SavedJobs />} />
+          <Route path='settings' element={<CandidateSettings />} />
+          <Route path='interviews' element={<CandidateInterviews />} />
           <Route path="*" element={<h1>No ppage</h1>} />
         </Route>
         <Route path="bb" element={<CandidateBadge />} />

@@ -10,7 +10,6 @@ export default function Login() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        console.log({ userId, password });
         // login API call here
         if (userId == "Admin" && password == "123") {
 
