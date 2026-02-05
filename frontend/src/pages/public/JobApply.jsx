@@ -1,7 +1,11 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useEffect } from "react";
 import logo from '../../assets/logo.jpeg'
 
 const JobApply = () => {
+useEffect(()=>{
+    document.title = "Apply Jobs"
+  })
+
   return (
     <Fragment>
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">

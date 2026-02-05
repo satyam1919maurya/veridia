@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 
 const Interview = () => {
   const interviewCandidates = [
@@ -37,6 +37,10 @@ const Interview = () => {
     },
   ];
 
+useEffect(()=>{
+    document.title = "Interviews"
+  })
+
   /* Filters state */
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
@@ -56,6 +60,7 @@ const Interview = () => {
 
     return matchesSearch && matchesRole && matchesMode && matchesDate;
   });
+  
 
   return (
     <Fragment>

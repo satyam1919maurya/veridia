@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCookies } from "react-cookie";
 import { useNavigate } from "react-router-dom";
 
@@ -19,6 +19,10 @@ export default function Login() {
             alert("user not found")
     }
 };
+
+useEffect(()=>{
+    document.title = "Admin Login"
+  })
 
 return (
 

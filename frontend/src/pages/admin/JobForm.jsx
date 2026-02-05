@@ -1,13 +1,16 @@
-import React, { useState } from "react";
+import axios from "axios";
+import React, { useEffect, useState } from "react";
+import { Link, useFetcher, useNavigate } from "react-router-dom";
+import { ArrowLeft } from 'lucide-react'
+import { showToast } from "../../components/toast";
 
-const JobPostingForm = () => {
+const JobPostingForm = ({ setjobform, singleJob, jobform, editMode, seteditMode }) => {
   const [formData, setFormData] = useState({
-    title: "",
-    department: "",
+    title: "kg",
+    jobType: "",
     location: "",
-    type: "",
-    applyStart: "",
-    applyEnd: "",
+    experience: "",
+    salary: "",
     description: "",
   });
 
@@ -15,19 +18,59 @@ const JobPostingForm = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+
+  const API = import.meta.env.VITE_APP_API
+
+  const navigate = useNavigate()
+
+
+  //  create jobs =======
+  const createJob = async (e) => {
     e.preventDefault();
-    console.log("Job Posted:", formData);
-    // Here you can integrate API to save the job posting
-    alert("Job Posted Successfully!");
-  };
+    const res = await axios.post(`${API}/api/job`, formData)
+    console.log(res.data)
+    // navigate("/admin/jobposting")
+    setjobform(false)
+    showToast(res.data.msg)
+  }
+
+  // update jobs =====
+  const updateJob = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await axios.put(`${API}/api/job`, formData);
+      showToast(res.data.message)
+      setjobform(false)
+    } catch(err){
+      showToast(err.message, "error")
+    }
+  }
+
+
+  useEffect(() => {
+    if (singleJob) {
+      setFormData({
+        title: singleJob.title || "",
+        jobType: singleJob.jobType || "",
+        location: singleJob.location || "",
+        experience: singleJob.experience || "",
+        salary: singleJob.salary || "",
+        description: singleJob.description || "",
+        id: singleJob._id
+      });
+    }
+  }, [singleJob]);
+
+
+
 
   return (
     <div className="min-h-screen bg-gray-100 p-4 md:p-6">
       {/* Header */}
+      <ArrowLeft className="cursor-pointer" onClick={() => { setjobform(false); seteditMode(false) }} />
       <header className="mb-8 text-center">
         <h1 className="text-2xl md:text-3xl font-bold text-purple-600">
-          Post a New Job
+          {editMode ? "Edit Job" : "Post a New Job"}
         </h1>
         <p className="text-gray-500 mt-2">
           Create a job posting to hire the right candidates
@@ -36,7 +79,7 @@ const JobPostingForm = () => {
 
       {/* Form Container */}
       <div className="max-w-3xl mx-auto bg-white rounded-xl shadow p-6 md:p-8">
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={editMode ? updateJob : createJob} className="space-y-6">
 
           {/* Job Title */}
           <div>
@@ -57,15 +100,15 @@ const JobPostingForm = () => {
           {/* Department */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Department <span className="text-red-500">*</span>
+              Experience <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
-              name="department"
-              value={formData.department}
+              name="experience"
+              value={formData.experience}
               onChange={handleChange}
               required
-              placeholder="Engineering / Marketing"
+              placeholder="Fresher / Empolyee"
               className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none"
             />
           </div>
@@ -92,8 +135,8 @@ const JobPostingForm = () => {
               Job Type <span className="text-red-500">*</span>
             </label>
             <select
-              name="type"
-              value={formData.type}
+              name="jobType"
+              value={formData.jobType}
               onChange={handleChange}
               required
               className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none"
@@ -102,40 +145,25 @@ const JobPostingForm = () => {
               <option value="Full-Time">Full-Time</option>
               <option value="Part-Time">Part-Time</option>
               <option value="Internship">Internship</option>
-              <option value="Contract">Contract</option>
             </select>
           </div>
 
-          {/* Apply Start & End */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Application Start Date <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="date"
-                name="applyStart"
-                value={formData.applyStart}
-                onChange={handleChange}
-                required
-                className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Application End Date <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="date"
-                name="applyEnd"
-                value={formData.applyEnd}
-                onChange={handleChange}
-                required
-                className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none"
-              />
-            </div>
+          {/* Salary */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Salary <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="salary"
+              value={formData.salary}
+              onChange={handleChange}
+              required
+              placeholder="Salary"
+              className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none"
+            />
           </div>
+
 
           {/* Job Description */}
           <div>
@@ -154,13 +182,16 @@ const JobPostingForm = () => {
           </div>
 
           {/* Submit Button */}
-          <div className="text-center">
+          <div className="text-center" >
+            {/* <Link to="/admin/jobposting"> */}
             <button
               type="submit"
               className="bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition"
             >
-              Post Job
+              {editMode ? "Update Job" : "Post Job"}
             </button>
+            {/* </Link> */}
+
           </div>
         </form>
       </div>

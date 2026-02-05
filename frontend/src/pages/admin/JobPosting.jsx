@@ -1,154 +1,203 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { FaPlus, FaEdit, FaTrash } from "react-icons/fa";
+import axios from "axios";
+import JobPostingForm from "./JobForm";
+  import { toast } from 'react-toastify';
 
 const JobPosting = () => {
-  const jobs = [
-    {
-      id: 1,
-      title: "Frontend Developer Intern",
-      applyDate: "2026-02-01",
-      lastDate: "2026-02-15",
-    },
-    {
-      id: 2,
-      title: "Backend Developer",
-      applyDate: "2026-02-05",
-      lastDate: "2026-02-20",
-    },
-    {
-      id: 3,
-      title: "Data Analyst Intern",
-      applyDate: "2026-02-10",
-      lastDate: "2026-02-25",
-    },
-  ];
 
-  /* Filters state */
+  // toast msg function 
+  const toastmsg = ()=>{
+    toast("saved")
+  }
+
+  useEffect(() => {
+    document.title = "Job Posting";
+  }, []);
+
+  /* Filters */
   const [search, setSearch] = useState("");
-  const [applyDate, setApplyDate] = useState("");
-  const [lastDate, setLastDate] = useState("");
+  const [experience, setexperience] = useState("");
+  const [jobType, setJobType] = useState("");
+  const [location, setLocation] = useState("");
 
-  /* Filter logic */
-  const filteredJobs = jobs.filter((job) => {
-    const matchesSearch = job.title
-      .toLowerCase()
-      .includes(search.toLowerCase());
+  const [jobs, setJobs] = useState([]);
+  const [editMode, seteditMode] = useState(false)
 
-    const matchesApplyDate = applyDate ? job.applyDate === applyDate : true;
-    const matchesLastDate = lastDate ? job.lastDate === lastDate : true;
+  const [jobform, setjobform] = useState(false)
 
-    return matchesSearch && matchesApplyDate && matchesLastDate;
-  });
 
-  return (
-    <Fragment>
-      <div className="min-h-screen bg-slate-100 p-4 md:p-6">
+  const API = import.meta.env.VITE_APP_API
+  const getJobs = async () => {
+    try {
+      const res = await axios.get(`${API}/api/job`);
+      console.log(res.data.data);
+      return res.data.data;
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-        {/* Header with Add Button */}
-        <header className="bg-gradient-to-r from-purple-600 to-indigo-600 p-4 md:p-6 rounded-xl shadow mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-xl md:text-2xl font-semibold text-white">
-              Job Postings
-            </h1>
+  useEffect(() => {
+    const fetchJobs = async () => {
+      const data = await getJobs();
+      setJobs(data);
+    };
+    fetchJobs();
+  }, [jobform]);
 
-            <p className="text-blue-100 text-sm mt-1">
-              Manage and create job openings
-            </p>
+  const deleteJobs = async (id) => {
+    try {
+      // alert("hii")
+      const res = await axios.delete(`${API}/api/job/${id}`);
+      alert(res.data.message);
+      setJobs(await getJobs())
+    } catch (error) {
+      console.error(
+        error.response?.data?.message || error.message
+      );
+    }
+  };
+  const [singleJob, setSingleJob] = useState({})
+
+
+  const getSingleJob = async (id) => {
+    seteditMode(true)
+    try {
+      const res = await axios.get(`${API}/api/job/${id}`);
+      // alert(res.data.message);
+      console.log(res.data)
+      setSingleJob(res.data)
+      setjobform(true)
+    } catch (error) {
+      console.error(
+        error.response?.data?.message || error.message
+      );
+    }
+  };
+
+
+
+
+
+
+
+
+  return jobform ? <JobPostingForm setjobform={setjobform} jobform={jobform} singleJob={singleJob} editMode={editMode} seteditMode={seteditMode} /> :
+    (
+      <Fragment>
+        <div className="min-h-screen bg-slate-100 p-4 md:p-6">
+
+          {/* Header */}
+          <header className="bg-gradient-to-r from-purple-600 to-indigo-600 p-5 rounded-xl shadow mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-xl md:text-2xl font-semibold text-white">
+                Job Postings
+              </h1>
+              <p className="text-purple-100 text-sm">
+                Manage job openings created through the job form
+              </p>
+            </div>
+
+            <button onClick={() => setjobform(true)} className="flex items-center gap-2 bg-white text-purple-700 px-4 py-2 rounded-lg font-semibold hover:bg-purple-50">
+              <FaPlus /> Add Job
+            </button>
+          </header>
+
+          {/* Filters (Form Fields Based) */}
+          <div className="bg-white p-4 rounded-xl shadow mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <input
+              type="text"
+              placeholder="Search Job Title"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="border rounded-lg px-3 py-2"
+            />
+
+            <select
+              value={experience}
+              onChange={(e) => setexperience(e.target.value)}
+              className="border rounded-lg px-3 py-2"
+            >
+              <option value="">All Experience</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Human Resources">Human Resources</option>
+              <option value="Marketing">Marketing</option>
+            </select>
+
+            <select
+              value={jobType}
+              onChange={(e) => setJobType(e.target.value)}
+              className="border rounded-lg px-3 py-2"
+            >
+              <option value="">All Job Types</option>
+              <option value="Full-Time">Full-Time</option>
+              <option value="Part-Time">Part-Time</option>
+              <option value="Internship">Internship</option>
+            </select>
+            <input
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              className="border rounded-lg px-3 py-2"
+            />
+
+
           </div>
 
-          <Link to="/admin/jobform">
-            <button className="bg-white text-blue-600 px-4 py-2 rounded-lg font-semibold hover:bg-blue-50 transition shadow">
-              + Add Job
-            </button>
-          </Link>
+          {/* Table */}
+          <div className="bg-white rounded-xl shadow overflow-x-auto">
+            <table className="min-w-full text-sm">
+              <thead className="bg-slate-200 text-slate-700 uppercase text-xs">
+                <tr>
+                  <th className="px-4 py-3">S.No.</th>
+                  <th className="px-4 py-3">Job Title</th>
+                  <th className="px-4 py-3">Location</th>
+                  <th className="px-4 py-3">Job Type</th>
+                  <th className="px-4 py-3">Experience</th>
+                  <th className="px-4 py-3">Salary</th>
+                  <th className="px-4 py-3">Action</th>
+                </tr>
+              </thead>
 
-        </header>
-
-        {/* Filters */}
-        <div className="bg-white p-4 rounded-xl shadow mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <input
-            type="text"
-            placeholder="Search Job Name"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="border rounded-lg px-3 py-2"
-          />
-
-          <input
-            type="date"
-            value={applyDate}
-            onChange={(e) => setApplyDate(e.target.value)}
-            className="border rounded-lg px-3 py-2"
-          />
-
-          <input
-            type="date"
-            value={lastDate}
-            onChange={(e) => setLastDate(e.target.value)}
-            className="border rounded-lg px-3 py-2"
-          />
-
-          <button
-            onClick={() => {
-              setSearch("");
-              setApplyDate("");
-              setLastDate("");
-            }}
-            className="bg-gray-200 hover:bg-gray-300 rounded-lg font-semibold px-3 py-2"
-          >
-            Clear
-          </button>
-        </div>
-
-        {/* Table */}
-        <div className="bg-white rounded-xl shadow overflow-x-auto">
-          <table className="min-w-full text-sm text-left">
-
-            <thead className="bg-slate-200 text-slate-700 uppercase">
-              <tr>
-                <th className="px-4 py-3">Job Name</th>
-                <th className="px-4 py-3">Apply Date</th>
-                <th className="px-4 py-3">Last Date Apply</th>
-                <th className="px-4 py-3">Action</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredJobs.length > 0 ? (
-                filteredJobs.map((job) => (
-                  <tr
-                    key={job.id}
-                    className="border-b hover:bg-slate-50"
-                  >
-                    <td className="px-4 py-3 font-medium">{job.title}</td>
-                    <td className="px-4 py-3">{job.applyDate}</td>
-                    <td className="px-4 py-3">{job.lastDate}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-2">
-                        <button className="px-3 py-1 text-xs font-semibold rounded bg-blue-600 text-white hover:bg-blue-700">
-                          Edit
-                        </button>
-                        <button className="px-3 py-1 text-xs font-semibold rounded bg-red-600 text-white hover:bg-red-700">
-                          Delete
-                        </button>
-                      </div>
+              <tbody>
+                {jobs.length > 0 ? (
+                  jobs.map((job, i) => (
+                    <tr key={job._id} className="border-b hover:bg-slate-50">
+                      <td className="px-4 py-3 font-medium">{i + 1}</td>
+                      <td className="px-4 py-3 font-medium">{job.title}</td>
+                      <td className="px-4 py-3">{job.location}</td>
+                      <td className="px-4 py-3">{job.jobType}</td>
+                      <td className="px-4 py-3">{job.experience}</td>
+                      <td className="px-4 py-3">{job.salary}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex gap-2">
+                          <button className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded bg-blue-600 text-white hover:bg-blue-700" onClick={() => getSingleJob(job._id)}>
+                            <FaEdit /> Edit
+                          </button>
+                          <button className="flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded bg-red-600 text-white hover:bg-red-700" onClick={() => deleteJobs(job._id)}>
+                            <FaTrash /> Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="8" className="text-center py-6 text-gray-500">
+                      No jobs found
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="4" className="text-center py-6 text-gray-500">
-                    No jobs found
-                  </td>
-                </tr>
-              )}
-            </tbody>
-
-          </table>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </Fragment>
-  );
+
+        {/* Form  */}
+
+      </Fragment>
+    );
 };
 
 export default JobPosting;

@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, FaPaperPlane } from "react-icons/fa";
 
 const Contact = () => {
@@ -16,6 +16,10 @@ const Contact = () => {
     e.preventDefault();
     console.log("Contact Data:", formData);
   };
+
+  useEffect(()=>{
+      document.title = "Contact"
+    })
 
   return (
     <Fragment>

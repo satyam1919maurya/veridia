@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useEffect } from "react";
 
 const stats = [
   { id: 1, title: "Total Users", value: "1,520" },
@@ -19,6 +19,9 @@ const recentApplications = [
 ];
 
 const AdminDashboard = () => {
+  useEffect(()=>{
+    document.title = "Admin Dashboard"
+  })
   return (
     <Fragment>
       <div className="min-h-screen bg-gray-100 p-4 md:p-6">

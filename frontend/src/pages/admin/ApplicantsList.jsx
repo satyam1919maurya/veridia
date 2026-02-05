@@ -1,29 +1,39 @@
-import React, { Fragment, useState } from "react";
+import axios from "axios";
+import React, { Fragment, useEffect, useState } from "react";
+import { showToast } from "../../components/toast";
 
 const ApplicantsList = () => {
-  const applicants = [
-    {
-      id: 1,
-      name: "Ramesh Kumar",
-      village: "Data-Science",
-      scheme: "PMAY",
-      status: "Pending",
-    },
-    {
-      id: 2,
-      name: "Sita Devi",
-      village: "WebDevelopment",
-      scheme: "Ujjwala",
-      status: "Approved",
-    },
-    {
-      id: 3,
-      name: "Amit Singh",
-      village: "Frontend",
-      scheme: "MNREGA",
-      status: "Rejected",
-    },
-  ];
+  const API = import.meta.env.VITE_APP_API;
+
+  const [applicants, setApplicants] = useState([])
+
+  const getAllApplicants = async () => {
+    const res = await axios.get(`${API}/api/applicants/job/pending`);
+    console.log(res.data.data);
+    setApplicants(res.data.data)
+  };
+
+
+  useEffect(() => {
+    getAllApplicants()
+  }, [])
+
+  useEffect(() => {
+    document.title = "Applicants List"
+  }, [])
+
+
+  const updateApplicantStatus = async (id, status) => {
+    const res = await axios.put(
+      `${API}/api/applicants/${id}/status`,
+      { status }
+    );
+
+    console.log(res.data)
+    showToast(res.data.message);
+    getAllApplicants()
+
+  };
 
   /* Filters */
   const [search, setSearch] = useState("");
@@ -31,17 +41,17 @@ const ApplicantsList = () => {
   const [scheme, setScheme] = useState("");
 
   /* Filter Logic */
-  const filteredApplicants = applicants.filter((a) => {
-    const matchesSearch =
-      a.name.toLowerCase().includes(search.toLowerCase()) ||
-      a.village.toLowerCase().includes(search.toLowerCase()) ||
-      a.scheme.toLowerCase().includes(search.toLowerCase());
+  // const filteredApplicants = applicants.filter((a) => {
+  //   const matchesSearch =
+  //     a.name.toLowerCase().includes(search.toLowerCase()) ||
+  //     a.village.toLowerCase().includes(search.toLowerCase()) ||
+  //     a.scheme.toLowerCase().includes(search.toLowerCase());
 
-    const matchesDomain = domain ? a.village === domain : true;
-    const matchesScheme = scheme ? a.scheme === scheme : true;
+  //   const matchesDomain = domain ? a.village === domain : true;
+  //   const matchesScheme = scheme ? a.scheme === scheme : true;
 
-    return matchesSearch && matchesDomain && matchesScheme;
-  });
+  //   return matchesSearch && matchesDomain && matchesScheme;
+  // });
 
   return (
     <Fragment>
@@ -102,64 +112,78 @@ const ApplicantsList = () => {
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-lg shadow overflow-x-auto">
+        <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
           <table className="min-w-full text-sm text-left">
-            <thead className="bg-gray-200 text-gray-700 uppercase">
+            <thead className="bg-gray-100 text-gray-600 uppercase text-xs">
               <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Domain</th>
-                <th className="px-4 py-3">Scheme</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Action</th>
+                <th className="px-5 py-3">#</th>
+                <th className="px-5 py-3">Candidate</th>
+                <th className="px-5 py-3">Job</th>
+                <th className="px-5 py-3">Status</th>
+                <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
 
-            <tbody>
-              {filteredApplicants.length > 0 ? (
-                filteredApplicants.map((applicant) => (
+            <tbody className="divide-y">
+              {applicants.length > 0 ? (
+                applicants.map((applicant, i) => (
                   <tr
-                    key={applicant.id}
-                    className="border-b hover:bg-gray-50"
+                    key={applicant._id}
+                    className="hover:bg-gray-50 transition"
                   >
-                    <td className="px-4 py-3 font-medium">
-                      {applicant.name}
+                    {/* S.No */}
+                    <td className="px-5 py-4 font-medium text-gray-600">
+                      {i + 1}
                     </td>
 
-                    <td className="px-4 py-3">
-                      {applicant.village}
+                    {/* Candidate */}
+                    <td className="px-5 py-4">
+                      <div className="flex flex-col">
+                        <span className="font-medium text-gray-800">
+                          {applicant.userId.name}
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          {applicant.userId.email}
+                        </span>
+                      </div>
                     </td>
 
-                    <td className="px-4 py-3">
-                      {applicant.scheme}
+                    {/* Job */}
+                    <td className="px-5 py-4 text-gray-700">
+                      {applicant.jobId.title}
                     </td>
 
                     {/* Status */}
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <span
-                        className={`px-3 py-1 text-xs font-semibold rounded-full ${
-                          applicant.status === "Approved"
+                        className={`inline-flex items-center px-3 py-1 text-xs font-medium rounded-full
+                  ${applicant.status === "shortlisted"
                             ? "bg-green-100 text-green-700"
-                            : applicant.status === "Rejected"
-                            ? "bg-red-100 text-red-700"
-                            : "bg-yellow-100 text-yellow-700"
-                        }`}
+                            : applicant.status === "rejected"
+                              ? "bg-red-100 text-red-700"
+                              : "bg-yellow-100 text-yellow-700"
+                          }`}
                       >
                         {applicant.status}
                       </span>
                     </td>
 
                     {/* Actions */}
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-2">
-                        <button className="px-3 py-1 text-xs font-semibold rounded bg-green-600 text-white hover:bg-green-700">
-                          Approved
+                    <td className="px-5 py-4">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          onClick={() => updateApplicantStatus(applicant._id, "shortlisted")}
+                          className="px-3 py-1.5 text-xs font-medium rounded-md bg-green-600 text-white hover:bg-green-700 transition">
+                          Shortlist
                         </button>
 
-                        <button className="px-3 py-1 text-xs font-semibold rounded bg-red-600 text-white hover:bg-red-700">
-                          Rejected
+                        <button
+                          onClick={() => updateApplicantStatus(applicant._id, "rejected")}
+                          className="px-3 py-1.5 text-xs font-medium rounded-md bg-red-600 text-white hover:bg-red-700 transition">
+                          Reject
                         </button>
 
-                        <button className="px-3 py-1 text-xs font-semibold rounded bg-blue-600 text-white hover:bg-blue-700">
+                        <button className="px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 text-white hover:bg-blue-700 transition">
                           View
                         </button>
                       </div>
@@ -168,10 +192,7 @@ const ApplicantsList = () => {
                 ))
               ) : (
                 <tr>
-                  <td
-                    colSpan="5"
-                    className="text-center py-6 text-gray-500"
-                  >
+                  <td colSpan="5" className="py-8 text-center text-gray-500">
                     No applicants found
                   </td>
                 </tr>
@@ -179,6 +200,7 @@ const ApplicantsList = () => {
             </tbody>
           </table>
         </div>
+
       </div>
     </Fragment>
   );

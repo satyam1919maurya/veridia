@@ -28,10 +28,13 @@ import AppliedJobs from './pages/applicants/Applied-Jobs'
 import SavedJobs from './pages/applicants/Save-Jobs'
 import CandidateSettings from './pages/applicants/CandidateSettings'
 import CandidateInterviews from './pages/applicants/CndidateInterview'
+import Toast from './components/toast'
+import Rejectedlisted from './pages/admin/Rejected'
 function App() {
 
   return (
     <>
+        <Toast/>
       <Routes>
 
         {/* =================for the public section =================== */}
@@ -68,9 +71,9 @@ function App() {
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="jobposting" element={<JobPosting />} />
           <Route path="shortlisted" element={<Shortlisted />} />
+          <Route path="rejected" element={<Rejectedlisted />} />
           <Route path="interview" element={<Interview />} />
           <Route path="usersign" element={<SignUpTable />} />
-          <Route path="jobform" element={<JobPostingForm />} />
           <Route path="*" element={<h1>No ppage</h1>} />
         </Route>
 

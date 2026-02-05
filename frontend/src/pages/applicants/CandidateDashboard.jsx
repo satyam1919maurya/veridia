@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   FaBriefcase,
   FaClipboardList,
@@ -37,6 +37,10 @@ const CandidateDashboard = () => {
       color: "bg-indigo-100 text-indigo-600",
     },
   ];
+
+  useEffect(()=>{
+    document.title = "Candidate Dashboard"
+  })
 
   return (
     <>

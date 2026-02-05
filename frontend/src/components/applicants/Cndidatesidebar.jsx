@@ -36,6 +36,10 @@ const CandidateSidebar = ({ isOpen, setIsOpen }) => {
   }, [])
 
 
+  useEffect(()=>{
+      document.title = "Candidate Sidebar"
+    })
+  
   return (
     <>
 
@@ -71,21 +75,28 @@ const CandidateSidebar = ({ isOpen, setIsOpen }) => {
           </button>
         </div>
 
+       
         {/* Menu */}
         <nav className="p-4 space-y-2">
           {menuItems.map((item, index) => (
-            // <button
-            // key={index}
-            //   className="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-gray-700 hover:bg-purple-100 hover:text-purple-600 transition"
-            // >
-            //   <span className="text-lg">{item.icon}</span>
-            //   <span className="text-sm font-medium">{item.name}</span>
-            // </button>
-            <Link to={item.path} className="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-gray-700 hover:bg-purple-100 hover:text-purple-600 transition">
-              {item.name}
+            <Link
+              key={index}
+              to={item.path}
+              className="w-full flex items-center gap-3 px-4 py-2 rounded-lg
+                 text-gray-700 hover:bg-purple-100 hover:text-purple-600
+                 transition font-medium"
+              onClick={() => setIsOpen(false)}
+            >
+              <span className="text-lg text-purple-600">
+                {item.icon}
+              </span>
+              <span className="text-sm">
+                {item.name}
+              </span>
             </Link>
           ))}
         </nav>
+
       </aside>
     </>
   );

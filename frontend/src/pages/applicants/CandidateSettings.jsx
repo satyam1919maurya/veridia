@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FaUserCog,
   FaLock,
@@ -27,6 +27,9 @@ const CandidateSettings = () => {
     });
   };
 
+  useEffect(()=>{
+      document.title = "Settings"
+    })
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-purple-50 p-4 md:p-8">
       <div className="max-w-4xl mx-auto space-y-8">

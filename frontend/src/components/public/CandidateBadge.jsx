@@ -27,6 +27,7 @@ export default function CandidateBadge() {
 
     }
 
+
     return (
         <div className="relative" ref={panelRef}>
             {/* Profile Avatar */}
@@ -39,7 +40,7 @@ export default function CandidateBadge() {
 
             {/* Gmail-style panel */}
             {open && (
-                <div className="absolute right-0 mt-3 w-72 bg-white rounded-xl shadow-2xl border z-50">
+                <div className="absolute right-0 mt-3 w-72 bg-white rounded-xl shadow-2xl border z-50 bg-amber-200">
                     {/* User Info */}
                     <div className="p-4 border-b text-center">
                         <img
@@ -54,7 +55,7 @@ export default function CandidateBadge() {
                     {/* Actions */}
                     <div className="p-2">
                         <Link
-                            to="/profile"
+                            to="/candidate/profile"
                             className="flex items-center px-4 py-2 rounded-lg hover:bg-gray-100"
                             onClick={() => setOpen(false)}
                         >
@@ -62,7 +63,7 @@ export default function CandidateBadge() {
                         </Link>
 
                         <Link
-                            to="/dashboard"
+                            to="/candidate/dashboard"
                             className="flex items-center px-4 py-2 rounded-lg hover:bg-gray-100"
                             onClick={() => setOpen(false)}
                         >

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 const candidatesData = [
   {
@@ -24,6 +24,7 @@ const candidatesData = [
   },
 ];
 
+
 const SignUpTable = () => {
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
@@ -37,6 +38,10 @@ const SignUpTable = () => {
       (date ? item.date === date : true)
     );
   });
+  useEffect(()=>{
+    document.title = "Candidate Signup"
+  })
+
 
   return (
     <div className="min-h-screen bg-gray-100 p-4 md:p-6">

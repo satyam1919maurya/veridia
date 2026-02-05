@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FaUser,
   FaEnvelope,
@@ -10,59 +10,141 @@ import {
   FaLinkedin,
   FaSave,
 } from "react-icons/fa";
+import axios from "axios";
+import { useCookies } from "react-cookie";
 
-const EditProfile = ({setEditProfile}) => {
+const EditProfile = ({ setEditProfile, profile }) => {
+  const [cookies] = useCookies(["user"]);
+  const userId = cookies?.user?._id;
+
+  /* =========================
+     FORM STATE (schema-based)
+  ========================== */
   const [formData, setFormData] = useState({
-    name: "Satyam Maurya",
-    role: "Frontend Developer Intern",
-    experienceLevel: "Fresher / Intern",
-    email: "satyam@gmail.com",
-    phone: "+91 98765 43210",
-    location: "Uttar Pradesh, India",
-    degree: "B.Tech (CSE)",
-    university: "AKTU University",
-    duration: "2022 – 2026",
-    company: "Veridia.io",
-    experienceRole: "Frontend Developer Intern",
-    experienceDuration: "Jan 2026 – Present",
-    skills: "React, Tailwind, JavaScript",
-    github: "https://github.com/username",
-    linkedin: "https://linkedin.com/in/username",
+    name: "",
+    email: "",
+    phone: "",
+    location: "",
+    education: {
+      degree: "",
+      university: "",
+      startYear: "",
+      endYear: "",
+    },
+    experience: {
+      role: "",
+      company: "",
+      startDate: "",
+      endDate: "",
+    },
+    skills: "",
+    github: "",
+    linkedin: "",
   });
 
+  /* =========================
+     PREFILL EXISTING PROFILE
+  ========================== */
+  useEffect(() => {
+    if (profile) {
+      setFormData({
+        name: profile.name || "",
+        email: profile.email || "",
+        phone: profile.phone || "",
+        location: profile.location || "",
+        education: {
+          degree: profile.education?.degree || "",
+          university: profile.education?.university || "",
+          startYear: profile.education?.startYear || "",
+          endYear: profile.education?.endYear || "",
+        },
+        experience: {
+          role: profile.experience?.role || "",
+          company: profile.experience?.company || "",
+          startDate: profile.experience?.startDate || "",
+          endDate: profile.experience?.endDate || "",
+        },
+        skills: profile.skills?.join(", ") || "",
+        github: profile.github || "",
+        linkedin: profile.linkedin || "",
+      });
+    }
+  }, [profile]);
+
+  /* =========================
+     HANDLERS
+  ========================== */
+
+  // Flat fields
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  // Nested fields (education / experience)
+  const handleNestedChange = (section, field, value) => {
+    setFormData({
+      ...formData,
+      [section]: {
+        ...formData[section],
+        [field]: value,
+      },
+    });
+  };
+
+  /* =========================
+     SUBMIT (PATCH API)
+  ========================== */
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Updated Profile:", formData);
+
+    try {
+      const payload = {
+        ...formData,
+        skills: formData.skills
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      };
+
+      await axios.patch(
+        `${import.meta.env.VITE_APP_API}/api/candidate/profile/${userId}`,
+        payload
+      );
+
+      setEditProfile(false); // back to profile page
+    } catch (error) {
+      console.error("Profile update failed", error);
+      // alert("Failed to update profile");
+      console.log(error.message)
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-purple-50 p-4 md:p-8 flex justify-center items-center">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-purple-50 p-4 flex justify-center items-center">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-5xl bg-white rounded-2xl shadow-xl p-6 md:p-8 space-y-8"
+        className="w-full max-w-5xl bg-white rounded-2xl shadow-xl p-6 space-y-8"
       >
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl md:text-2xl font-semibold text-gray-800">
-            Edit Profile
-          </h1>
-          <button
-            type="submit"
-            className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-purple-700 transition"
-          >
-            <FaSave /> Save Changes
-          </button>
-          <button
-          onClick={()=>setEditProfile(false)}
-            // type="submit"
-            className="flex items-center gap-2 bg-gray-100 text-gray-500 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-200 transition cursor-pointer"
-          >
-            <FaSave /> Cancel
-          </button>
+        <div className="flex justify-between items-center">
+          <h1 className="text-xl font-semibold">Edit Profile</h1>
+
+          <div className="flex gap-3">
+            <button
+              type="submit"
+              className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg"
+            >
+              <FaSave /> Save
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setEditProfile(false)}
+              className="bg-gray-100 px-4 py-2 rounded-lg"
+            >
+              Cancel
+            </button>
+          </div>
         </div>
 
         <Divider />
@@ -70,11 +152,14 @@ const EditProfile = ({setEditProfile}) => {
         {/* Personal Info */}
         <Section title="Personal Information" />
         <Grid>
-          <Input icon={<FaUser />} label="Full Name" name="name" value={formData.name} onChange={handleChange} />
-          <Input icon={<FaBriefcase />} label="Current Role" name="role" value={formData.role} onChange={handleChange} />
-          <Input icon={<FaEnvelope />} label="Email" name="email" value={formData.email} onChange={handleChange} />
-          <Input icon={<FaPhoneAlt />} label="Phone" name="phone" value={formData.phone} onChange={handleChange} />
-          <Input icon={<FaMapMarkerAlt />} label="Location" name="location" value={formData.location} onChange={handleChange} />
+          <Input icon={<FaUser />} label="Name" value={formData.name}
+            onChange={(e) => handleChange(e)} name="name" />
+          <Input icon={<FaEnvelope />} label="Email" value={formData.email}
+            onChange={handleChange} name="email" />
+          <Input icon={<FaPhoneAlt />} label="Phone" value={formData.phone}
+            onChange={handleChange} name="phone" />
+          <Input icon={<FaMapMarkerAlt />} label="Location" value={formData.location}
+            onChange={handleChange} name="location" />
         </Grid>
 
         <Divider />
@@ -82,9 +167,14 @@ const EditProfile = ({setEditProfile}) => {
         {/* Education */}
         <Section title="Education" />
         <Grid>
-          <Input icon={<FaGraduationCap />} label="Degree" name="degree" value={formData.degree} onChange={handleChange} />
-          <Input icon={<FaGraduationCap />} label="University" name="university" value={formData.university} onChange={handleChange} />
-          <Input icon={<FaGraduationCap />} label="Duration" name="duration" value={formData.duration} onChange={handleChange} />
+          <Input label="Degree" value={formData.education.degree}
+            onChange={(e) => handleNestedChange("education", "degree", e.target.value)} />
+          <Input label="University" value={formData.education.university}
+            onChange={(e) => handleNestedChange("education", "university", e.target.value)} />
+          <Input label="Start Year" value={formData.education.startYear}
+            onChange={(e) => handleNestedChange("education", "startYear", e.target.value)} />
+          <Input label="End Year" value={formData.education.endYear}
+            onChange={(e) => handleNestedChange("education", "endYear", e.target.value)} />
         </Grid>
 
         <Divider />
@@ -92,86 +182,52 @@ const EditProfile = ({setEditProfile}) => {
         {/* Experience */}
         <Section title="Experience" />
         <Grid>
-          <Select
-            icon={<FaBriefcase />}
-            label="Experience Level"
-            name="experienceLevel"
-            value={formData.experienceLevel}
-            onChange={handleChange}
-            options={[
-              "Fresher",
-              "Intern",
-              "Experienced",
-            ]}
-          />
-          <Input icon={<FaBriefcase />} label="Company" name="company" value={formData.company} onChange={handleChange} />
-          <Input icon={<FaBriefcase />} label="Role" name="experienceRole" value={formData.experienceRole} onChange={handleChange} />
-          <Input icon={<FaBriefcase />} label="Duration" name="experienceDuration" value={formData.experienceDuration} onChange={handleChange} />
+          <Input label="Role" value={formData.experience.role}
+            onChange={(e) => handleNestedChange("experience", "role", e.target.value)} />
+          <Input label="Company" value={formData.experience.company}
+            onChange={(e) => handleNestedChange("experience", "company", e.target.value)} />
+          <Input label="Start Date" value={formData.experience.startDate}
+            onChange={(e) => handleNestedChange("experience", "startDate", e.target.value)} />
+          <Input label="End Date" value={formData.experience.endDate}
+            onChange={(e) => handleNestedChange("experience", "endDate", e.target.value)} />
         </Grid>
 
         <Divider />
 
-        {/* Professional */}
-        <Section title="Professional Details" />
+        {/* Skills & Links */}
+        <Section title="Professional" />
         <Grid>
-          <Input icon={<FaUser />} label="Skills" name="skills" value={formData.skills} onChange={handleChange} />
-        </Grid>
-
-        <Divider />
-
-        {/* Links */}
-        <Section title="Profile Links" />
-        <Grid>
-          <Input icon={<FaGithub />} label="GitHub URL" name="github" value={formData.github} onChange={handleChange} />
-          <Input icon={<FaLinkedin />} label="LinkedIn URL" name="linkedin" value={formData.linkedin} onChange={handleChange} />
+          <Input label="Skills (comma separated)" value={formData.skills}
+            onChange={handleChange} name="skills" />
+          <Input label="GitHub" value={formData.github}
+            onChange={handleChange} name="github" />
+          <Input label="LinkedIn" value={formData.linkedin}
+            onChange={handleChange} name="linkedin" />
         </Grid>
       </form>
     </div>
   );
 };
 
-/* ================= Reusable Components ================= */
+/* ================= Components ================= */
 
 const Section = ({ title }) => (
-  <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
+  <h2 className="text-lg font-semibold">{title}</h2>
 );
 
 const Grid = ({ children }) => (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{children}</div>
 );
 
-const Input = ({ icon, label, name, value, onChange }) => (
+const Input = ({ label, value, onChange, name }) => (
   <div className="bg-slate-50 rounded-xl p-4">
     <label className="text-xs text-gray-500">{label}</label>
-    <div className="flex items-center gap-3 mt-1">
-      <span className="text-purple-600">{icon}</span>
-      <input
-        type="text"
-        name={name}
-        value={value}
-        onChange={onChange}
-        className="w-full bg-transparent outline-none text-sm font-medium text-gray-800"
-      />
-    </div>
-  </div>
-);
-
-const Select = ({ icon, label, name, value, onChange, options }) => (
-  <div className="bg-slate-50 rounded-xl p-4">
-    <label className="text-xs text-gray-500">{label}</label>
-    <div className="flex items-center gap-3 mt-1">
-      <span className="text-purple-600">{icon}</span>
-      <select
-        name={name}
-        value={value}
-        onChange={onChange}
-        className="w-full bg-transparent outline-none text-sm font-medium text-gray-800"
-      >
-        {options.map((opt) => (
-          <option key={opt}>{opt}</option>
-        ))}
-      </select>
-    </div>
+    <input
+      name={name}
+      value={value}
+      onChange={onChange}
+      className="w-full bg-transparent outline-none mt-1"
+    />
   </div>
 );
 

@@ -1,57 +1,59 @@
 import React, { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import logo from '../../assets/logo.jpeg';
+import logo from "../../assets/logo.jpeg";
 import axios from "axios";
-import { useCookies } from 'react-cookie'
+import { useCookies } from "react-cookie";
 
 const SignIn = () => {
-  const [, createcookie,] = useCookies()
+  const [, setCookie] = useCookies();
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     email: "",
-    password: ""
-  })
+    password: "",
+  });
 
-  const jump = useNavigate()
+  const API = import.meta.env.VITE_APP_API;
 
+  // handle input change
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: [e.target.value]
-    })
+      [e.target.name]: e.target.value, // ✅ FIXED
+    });
+  };
 
-  }
-  const API = import.meta.env.VITE_APP_API
-
-
+  // login handler
   const login = async (e) => {
-    e.preventDefault()
-    const res = await axios.post(`${API}/api/login`, formData)
-    console.log(res.data)
-    alert(res.data.msg)
+    e.preventDefault();
 
-    if (res.data.msg == "valid") {
-      createcookie("user", res.data.user )
-      jump("/candidate/dashboard")
+    try {
+      const res = await axios.post(`${API}/api/login`, formData);
+
+      alert(res.data.message);
+
+      if (res.data.success) {
+        console.log(res.data)
+        // store userId or user object
+        setCookie("user", res.data.user, { path: "/" });
+        navigate("/");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      alert("Login failed");
     }
+  };
 
-  }
   return (
     <Fragment>
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-
-        {/* Form Card */}
         <div className="bg-white w-full max-w-md rounded-xl shadow-lg p-6 md:p-8">
 
           {/* Logo */}
           <div className="flex justify-center mb-6">
-            <img
-              src={logo}
-              alt="Veridia.io"
-              className="h-12"
-            />
+            <img src={logo} alt="Veridia.io" className="h-12" />
           </div>
 
-          {/* Title */}
           <h1 className="text-2xl font-semibold text-center">
             Sign In to Veridia.io
           </h1>
@@ -59,7 +61,6 @@ const SignIn = () => {
             Hiring Portal Access
           </p>
 
-          {/* Form */}
           <form onSubmit={login} className="space-y-5">
 
             {/* Email */}
@@ -71,8 +72,10 @@ const SignIn = () => {
                 onChange={handleChange}
                 name="email"
                 type="email"
-                placeholder="example@email.com"
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                placeholder="Enter your email"
+                value={formData.email}
+                required
+                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-600"
               />
             </div>
 
@@ -84,48 +87,28 @@ const SignIn = () => {
               <input
                 onChange={handleChange}
                 name="password"
-                type="password"
                 placeholder="Enter your password"
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                type="password"
+                value={formData.password}
+                required
+                className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-600"
               />
             </div>
 
-            {/* Remember & Forgot */}
-            <div className="flex items-center justify-between text-sm">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                Remember me
-              </label>
-              <a
-                href="#"
-                className="text-purple-600 hover:underline"
-              >
-                Forgot password?
-              </a>
-            </div>
-
-            {/* Submit */}
             <button
               type="submit"
-              className="w-full bg-purple-600 text-white py-2.5 rounded-lg font-semibold hover:bg-purple-700 transition"
+              className="w-full bg-purple-600 text-white py-2.5 rounded-lg font-semibold hover:bg-purple-700"
             >
               Sign In
             </button>
-
           </form>
 
-          {/* Signup Link */}
           <p className="text-sm text-gray-500 text-center mt-6">
             If you are not registered, please{" "}
-            <Link to="/SignUp" className="text-purple-600 font-semibold hover:underline">
+            <Link to="/SignUp" className="text-purple-600 font-semibold">
               Sign Up
             </Link>
           </p>
-
-          {/* Footer */}
-
-
-
         </div>
       </div>
     </Fragment>

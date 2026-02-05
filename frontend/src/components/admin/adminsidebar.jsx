@@ -20,6 +20,11 @@ const AdminSidebar = ({ isOpen, setIsOpen }) => {
     }
   }, [])
 
+  useEffect(() => {
+    document.title = "Admin Sidebar"
+  })
+
+
   return (
     <>
       {/* Mobile Overlay */}
@@ -45,9 +50,10 @@ const AdminSidebar = ({ isOpen, setIsOpen }) => {
         <nav className="mt-4 flex flex-col gap-1">
 
           <SidebarItem to="/admin/dashboard" icon={<FaTachometerAlt />} label="Dashboard" setIsOpen={setIsOpen} />
-          <SidebarItem to="/admin/applicationtable" icon={<FaUsers />} label="Applicants" setIsOpen={setIsOpen} />
           <SidebarItem to="/admin/jobposting" icon={<FaBriefcase />} label="Job Postings" setIsOpen={setIsOpen} />
+          <SidebarItem to="/admin/applicationtable" icon={<FaUsers />} label="Applicants" setIsOpen={setIsOpen} />
           <SidebarItem to="/admin/shortlisted" icon={<FaUserCheck />} label="Shortlisted" setIsOpen={setIsOpen} />
+          <SidebarItem to="/admin/rejected" icon={<FaUserCheck />} label="Rejected" setIsOpen={setIsOpen} />
           <SidebarItem to="/admin/interview" icon={<FaCalendarAlt />} label="Interviews" setIsOpen={setIsOpen} />
           <SidebarItem to="/admin/usersign" icon={<FaUserPlus />} label="Create User" setIsOpen={setIsOpen} />
 

@@ -1,9 +1,30 @@
 const mongoose = require("mongoose");
 
-const schm = mongoose.Schema({
-    name: String,
-    email: String,
-    password: String
-})
+/**
+ * User / Signup Schema
+ * - Handles authentication data only
+ */
+const signupSchema = new mongoose.Schema(
+    {
+        name: {
+            type: String,
+            required: true,
+            trim: true,
+        },
 
-module.exports = mongoose.model("candidate", schm)
+        email: {
+            type: String,
+            required: true,
+            unique: true,
+            lowercase: true,
+        },
+
+        password: {
+            type: String,
+            required: true,
+        },
+    },
+    { timestamps: true }
+);
+
+module.exports = mongoose.model("signup", signupSchema);

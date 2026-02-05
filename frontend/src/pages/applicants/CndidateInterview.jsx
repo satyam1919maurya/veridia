@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   FaCalendarAlt,
   FaClock,
@@ -72,6 +72,9 @@ const CandidateInterviews = () => {
     Rejected: <FaTimesCircle />,
   };
 
+  useEffect(()=>{
+      document.title = "Cndidate Interview"
+    })
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-purple-50 p-4 md:p-6">
       {/* Header */}

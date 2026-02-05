@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FaBriefcase,
   FaMapMarkerAlt,
@@ -38,6 +38,10 @@ const BrowseJobs = () => {
       salary: "₹20k / month",
     },
   ];
+
+  useEffect(() => {
+    document.title = "Browse Jobs"
+  })
 
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");

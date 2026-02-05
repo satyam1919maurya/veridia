@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Link, Links } from 'react-router-dom'
 import logo from '../../assets/logo.jpeg'
 import { useCookies } from 'react-cookie'
@@ -6,6 +6,11 @@ import CandidateBadge from './CandidateBadge'
 
 const Header = () => {
     const [cookie, ,] = useCookies()
+
+    useEffect(()=>{
+        document.title = "Header"
+      })
+    
     return (
         <>
             {/* ================= Header ================= */}

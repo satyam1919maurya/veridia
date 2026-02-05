@@ -1,8 +1,15 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import int from '../../assets/int.png'
 
 const Home = () => {
+
+
+  useEffect(()=>{
+      document.title = "Home"
+    })
+
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
 

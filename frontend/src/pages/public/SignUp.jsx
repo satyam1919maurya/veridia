@@ -2,6 +2,7 @@ import React, { Fragment, useState } from "react";
 import logo from '../../assets/logo.jpeg'
 import { Link } from "react-router-dom";
 import axios from 'axios'
+import { showToast } from "../../components/Toast";
 
 const SignUp = () => {
     const [formData, setFormData] = useState({
@@ -21,15 +22,20 @@ const SignUp = () => {
     const API = import.meta.env.VITE_APP_API
     const handleSubmit = async (e) => {
         e.preventDefault();
+        try {
 
-        if (formData.password !== formData.confirmPassword) {
-            alert("Passwords do not match");
-            return;
+
+            if (formData.password !== formData.confirmPassword) {
+                alert("Passwords do not match");
+                return;
+            }
+
+            const res = await axios.post(`${API}/api/signup`, formData)
+            console.log(res.data)
+            showToast(res.data.message)
+        }catch(err){
+            showToast(err.message)
         }
-
-        const res = await axios.post(`${API}/api/signup`, formData)
-        console.log(res.data)
-        alert(res.data.msg)
     };
 
     return (

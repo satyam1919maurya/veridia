@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   FaBookmark,
   FaBriefcase,
@@ -35,6 +35,11 @@ const SavedJobs = () => {
       type: "Internship",
     },
   ];
+
+  useEffect(()=>{
+      document.title = "Save jobs"
+    })
+  
 
   return (
     <div className="min-h-screen bg-slate-100 p-4 md:p-6">

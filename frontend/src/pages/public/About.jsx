@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useEffect } from "react";
 import {
   FaBullseye,
   FaEye,
@@ -8,6 +8,11 @@ import {
 } from "react-icons/fa";
 
 const About = () => {
+
+  useEffect(()=>{
+      document.title = "About"
+    })
+
   return (
     <Fragment>
       <div className="min-h-screen bg-slate-100 p-4 md:p-6">
